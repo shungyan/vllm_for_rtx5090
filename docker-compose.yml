@@ -50,7 +50,9 @@ services:
       # The SEICA agent reads whole manuals into the prompt (~32k tokens/query),
       # so 8192 overflows -> HTTP 400. 40960 fits a full manual read + the answer.
       # KV pool must hold this: at GPU_UTIL 0.93 the KV cache is ~48k tokens.
-      MAX_LEN: "40960"
+      # Hermes Agent refuses windows under 64k, so raised to 65536 (2026-11-30).
+      # KV cache is ~86k tokens -> only ~1.3 full-length requests fit at once.
+      MAX_LEN: "65536"
       # 0.93 was TOO HIGH. It handed 4.7GB / 116,480 tokens to the KV cache and left
       # only ~50-250MB free, so ordinary prefill scratch buffers (the NVFP4 GEMM
       # output, the (tokens x 17408) MLP intermediate) failed to allocate mid-request:
