@@ -78,7 +78,9 @@ services:
       # whenever KV fills and the scheduler preempts a request. KV is only ~65k tokens, so 4 long
       # multi-turn tool chats (~20k each) froze it twice. With 2, extra requests wait in the queue
       # without holding KV. Raise only after re-testing several long requests at once.
-      MAX_NUM_SEQS: "2"      # small graph-capture set -> low graph mem -> preserve KV >=40k for SEICA
+      # 1 (2026-11-30): with MAX_LEN 65536 one request can fill most of the ~86k KV,
+      # so two at once could hit the preemption hang. Extra requests queue instead.
+      MAX_NUM_SEQS: "1"      # small graph-capture set -> low graph mem -> preserve KV >=40k for SEICA
       LIMIT_MM: '{"image":8,"video":0}'   # was 1 (OCR); raised for the slide-reflection loop which carries several slide screenshots per prompt (max_pixels cap keeps each ~2048 tokens)
       MM_PROCESSOR_KWARGS: '{"max_pixels": 1605632}'  # cap image to ~2048 vision tokens; tames the 50GB encoder profiling
       MAX_NUM_BATCHED_TOKENS: "4096"      # bound the profiling/prefill batch memory
